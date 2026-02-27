@@ -3,9 +3,12 @@ package com.hotel.controller;
 import com.hotel.annotation.Log;
 import com.hotel.common.PageResult;
 import com.hotel.common.Result;
+import com.hotel.dto.RoomRequest;
 import com.hotel.entity.Room;
 import com.hotel.service.RoomService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.BeanUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -37,14 +40,18 @@ public class RoomController {
 
     @Log(module = "房间管理", operation = "新增房间")
     @PostMapping("/api/admin/rooms")
-    public Result<Void> create(@RequestBody Room room) {
+    public Result<Void> create(@Valid @RequestBody RoomRequest request) {
+        Room room = new Room();
+        BeanUtils.copyProperties(request, room);
         roomService.create(room);
         return Result.success();
     }
 
     @Log(module = "房间管理", operation = "更新房间")
     @PutMapping("/api/admin/rooms/{id}")
-    public Result<Void> update(@PathVariable Long id, @RequestBody Room room) {
+    public Result<Void> update(@PathVariable Long id, @Valid @RequestBody RoomRequest request) {
+        Room room = new Room();
+        BeanUtils.copyProperties(request, room);
         room.setId(id);
         roomService.update(room);
         return Result.success();

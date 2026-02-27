@@ -3,9 +3,12 @@ package com.hotel.controller;
 import com.hotel.annotation.Log;
 import com.hotel.common.PageResult;
 import com.hotel.common.Result;
+import com.hotel.dto.HotelRequest;
 import com.hotel.entity.Hotel;
 import com.hotel.service.HotelService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.BeanUtils;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -30,14 +33,18 @@ public class HotelController {
 
     @Log(module = "酒店管理", operation = "新增酒店")
     @PostMapping("/api/admin/hotels")
-    public Result<Void> create(@RequestBody Hotel hotel) {
+    public Result<Void> create(@Valid @RequestBody HotelRequest request) {
+        Hotel hotel = new Hotel();
+        BeanUtils.copyProperties(request, hotel);
         hotelService.create(hotel);
         return Result.success();
     }
 
     @Log(module = "酒店管理", operation = "更新酒店")
     @PutMapping("/api/admin/hotels/{id}")
-    public Result<Void> update(@PathVariable Long id, @RequestBody Hotel hotel) {
+    public Result<Void> update(@PathVariable Long id, @Valid @RequestBody HotelRequest request) {
+        Hotel hotel = new Hotel();
+        BeanUtils.copyProperties(request, hotel);
         hotel.setId(id);
         hotelService.update(hotel);
         return Result.success();
