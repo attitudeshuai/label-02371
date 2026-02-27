@@ -1,6 +1,6 @@
 <template>
-  <div id="app">
-    <header class="header" :class="{ scrolled: isScrolled }">
+  <div id="app" :class="{ 'full-page': isFullPage }">
+    <header v-if="!isFullPage" class="header" :class="{ scrolled: isScrolled }">
       <div class="container header-content">
         <router-link to="/" class="logo">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -26,8 +26,8 @@
         </nav>
       </div>
     </header>
-    <main><router-view /></main>
-    <footer class="footer">
+    <main class="main-content"><router-view /></main>
+    <footer v-if="!isFullPage" class="footer">
       <div class="container footer-content">
         <div class="footer-brand">
           <div class="footer-logo">
@@ -53,15 +53,21 @@
 </template>
 
 <script setup>
-import { provide, reactive, ref, onMounted, onUnmounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { provide, reactive, ref, computed, onMounted, onUnmounted } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { useUserStore } from './stores/user'
 import Toast from './components/Toast.vue'
 import Confirm from './components/Confirm.vue'
 
 const router = useRouter()
+const route = useRoute()
 const userStore = useUserStore()
 const isScrolled = ref(false)
+
+// 登录和注册页面为全屏页面，不显示 header 和 footer
+const isFullPage = computed(() => {
+  return route.path === '/login' || route.path === '/register'
+})
 
 const toast = reactive({ show: false, message: '', type: 'success' })
 let toastTimer = null
@@ -110,6 +116,24 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
 </script>
 
 <style lang="scss" scoped>
+#app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+
+  &.full-page {
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+  }
+}
+
+.main-content {
+  flex: 1;
+}
+
 .header {
   position: sticky;
   top: 0;
@@ -186,7 +210,7 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
   background: var(--primary);
   color: var(--gray-400);
   padding: 48px 0 24px;
-  margin-top: 80px;
+  margin-top: auto;
 }
 
 .footer-brand {

@@ -12,14 +12,18 @@
       <form class="booking-form card fade-in-up" style="animation-delay: 0.1s" @submit.prevent="handleSubmit">
         <h3>预订信息</h3>
         <div class="form-row">
-          <div class="form-group">
-            <label>入住日期</label>
-            <input v-model="form.checkInDate" type="date" class="input" required :min="today" />
-          </div>
-          <div class="form-group">
-            <label>离店日期</label>
-            <input v-model="form.checkOutDate" type="date" class="input" required :min="minCheckOut" />
-          </div>
+          <DatePicker 
+            v-model="form.checkInDate" 
+            label="入住日期" 
+            :min="today" 
+            required 
+          />
+          <DatePicker 
+            v-model="form.checkOutDate" 
+            label="离店日期" 
+            :min="minCheckOut" 
+            required 
+          />
         </div>
         <div class="form-group">
           <label>备注信息</label>
@@ -59,6 +63,7 @@
 import { ref, reactive, computed, onMounted, inject } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { roomApi, bookingApi } from '../api'
+import DatePicker from '../components/DatePicker.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -139,7 +144,7 @@ onMounted(async () => {
   h3 { font-size: 17px; font-weight: 600; margin-bottom: 24px; color: var(--gray-900); }
 }
 
-.form-row { display: flex; gap: 16px; }
+.form-row { display: flex; gap: 16px; margin-bottom: 20px; }
 
 .form-group {
   margin-bottom: 20px;

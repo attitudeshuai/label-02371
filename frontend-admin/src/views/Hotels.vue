@@ -43,7 +43,7 @@
               <el-button size="small" text type="primary" @click="openDialog(row)">
                 <el-icon><Edit /></el-icon>编辑
               </el-button>
-              <el-popconfirm title="确定删除该酒店？" @confirm="handleDelete(row.id)">
+              <el-popconfirm title="确定删除该酒店？" confirm-button-text="确定" cancel-button-text="取消" @confirm="handleDelete(row.id)">
                 <template #reference>
                   <el-button size="small" text type="danger"><el-icon><Delete /></el-icon>删除</el-button>
                 </template>
@@ -182,6 +182,8 @@ onMounted(loadData)
 }
 
 .cover-uploader {
+  width: 100%;
+  
   :deep(.el-upload) {
     width: 100%;
   }
@@ -190,7 +192,7 @@ onMounted(loadData)
 .cover-preview {
   position: relative;
   width: 100%;
-  height: 160px;
+  height: 200px;
   border-radius: 8px;
   overflow: hidden;
   cursor: pointer;
@@ -224,7 +226,7 @@ onMounted(loadData)
 
 .cover-placeholder {
   width: 100%;
-  height: 160px;
+  height: 200px;
   border: 2px dashed #dcdfe6;
   border-radius: 8px;
   display: flex;
@@ -236,7 +238,7 @@ onMounted(loadData)
   cursor: pointer;
   transition: all 0.3s;
   
-  .el-icon { font-size: 28px; }
+  .el-icon { font-size: 32px; }
   span { font-size: 14px; }
   
   &:hover {

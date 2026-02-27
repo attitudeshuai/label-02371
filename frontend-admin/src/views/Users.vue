@@ -44,7 +44,7 @@
                 <el-icon><component :is="row.status === 1 ? 'Lock' : 'Unlock'" /></el-icon>
                 {{ row.status === 1 ? '禁用' : '启用' }}
               </el-button>
-              <el-popconfirm title="确定删除该用户？" @confirm="handleDelete(row.id)">
+              <el-popconfirm title="确定删除该用户？" confirm-button-text="确定" cancel-button-text="取消" @confirm="handleDelete(row.id)">
                 <template #reference>
                   <el-button size="small" text type="danger"><el-icon><Delete /></el-icon>删除</el-button>
                 </template>

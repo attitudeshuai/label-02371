@@ -23,14 +23,14 @@ public class DataInitializer implements CommandLineRunner {
                 .eq(User::getUsername, "admin"));
         
         String encodedPassword = PasswordUtil.encode("123456");
-        log.info("生成的密码哈希: {}", encodedPassword);
+        log.debug("密码初始化完成");
         
         if (admin != null) {
             // 更新所有用户的密码为正确的哈希值
             User updateUser = new User();
             updateUser.setPassword(encodedPassword);
             userMapper.update(updateUser, new LambdaQueryWrapper<User>().isNotNull(User::getId));
-            log.info("已更新所有用户密码为: 123456");
+            log.info("已更新所有用户密码");
         }
     }
 }

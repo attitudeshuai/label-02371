@@ -17,7 +17,6 @@ spring:
     date-format: yyyy-MM-dd HH:mm:ss
 
 mybatis-plus:
-  mapper-locations: classpath:/mapper/*.xml
   configuration:
     map-underscore-to-camel-case: true
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
@@ -29,9 +28,18 @@ mybatis-plus:
       logic-not-delete-value: 0
 
 jwt:
-  secret: hotel-booking-secret-key-must-be-at-least-256-bits-long-for-hs256
-  expiration: 86400000
+  secret: ${JWT_SECRET:}
+  expiration: ${JWT_EXPIRATION:86400000}
 
 logging:
   level:
-    com.hotel: debug
+    com.hotel: ${LOG_LEVEL:info}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: when-authorized

@@ -43,7 +43,7 @@
               <el-button size="small" text type="primary" @click="openDialog(row)">
                 <el-icon><Edit /></el-icon>编辑
               </el-button>
-              <el-popconfirm title="确定删除该房间？" @confirm="handleDelete(row.id)">
+              <el-popconfirm title="确定删除该房间？" confirm-button-text="确定" cancel-button-text="取消" @confirm="handleDelete(row.id)">
                 <template #reference>
                   <el-button size="small" text type="danger"><el-icon><Delete /></el-icon>删除</el-button>
                 </template>

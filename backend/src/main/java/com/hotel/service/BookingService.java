@@ -14,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
 @Slf4j
@@ -41,6 +42,11 @@ public class BookingService {
         Room room = roomMapper.selectById(request.getRoomId());
         if (room == null || room.getStatus() != 1) {
             throw new BusinessException("房间不可用");
+        }
+
+        // 校验入住日期不能早于今天
+        if (request.getCheckInDate().isBefore(LocalDate.now())) {
+            throw new BusinessException("入住日期不能早于今天");
         }
 
         if (request.getCheckInDate().isAfter(request.getCheckOutDate()) ||

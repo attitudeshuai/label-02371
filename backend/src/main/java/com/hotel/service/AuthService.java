@@ -35,13 +35,10 @@ public class AuthService {
             throw new BusinessException("用户名或密码错误");
         }
         
-        log.debug("数据库密码哈希: {}", user.getPassword());
-        
         boolean passwordMatch = PasswordUtil.matches(request.getPassword(), user.getPassword());
-        log.debug("密码匹配结果: {}", passwordMatch);
         
         if (!passwordMatch) {
-            log.warn("密码错误: {}", request.getUsername());
+            log.warn("登录失败: {}", request.getUsername());
             throw new BusinessException("用户名或密码错误");
         }
         
