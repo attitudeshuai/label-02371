@@ -74,6 +74,21 @@ const showCalendar = ref(false)
 const weekdays = ['日', '一', '二', '三', '四', '五', '六']
 const tempSelected = ref(null)
 
+// 获取今天的日期字符串（本地时区）
+const getTodayString = () => {
+  const now = new Date()
+  return formatDateToString(now)
+}
+
+// 将 Date 对象格式化为 YYYY-MM-DD 字符串（本地时区，避免时区偏移）
+const formatDateToString = (date) => {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+const todayString = getTodayString()
 const today = new Date()
 today.setHours(0, 0, 0, 0)
 
@@ -83,39 +98,42 @@ const currentMonth = ref(today.getMonth())
 // 初始化时设置当前月份为选中日期或今天
 watch(() => props.modelValue, (val) => {
   if (val) {
-    const d = new Date(val)
-    currentYear.value = d.getFullYear()
-    currentMonth.value = d.getMonth()
+    const parts = val.split('-')
+    currentYear.value = parseInt(parts[0])
+    currentMonth.value = parseInt(parts[1]) - 1
   }
 }, { immediate: true })
 
 watch(showCalendar, (val) => {
   if (val) {
-    tempSelected.value = props.modelValue || null
+    // 打开日历时，如果有已选值则使用，否则默认选中今天（如果今天可选）
     if (props.modelValue) {
-      const d = new Date(props.modelValue)
-      currentYear.value = d.getFullYear()
-      currentMonth.value = d.getMonth()
+      tempSelected.value = props.modelValue
+      const parts = props.modelValue.split('-')
+      currentYear.value = parseInt(parts[0])
+      currentMonth.value = parseInt(parts[1]) - 1
+    } else {
+      // 默认选中今天（如果今天不早于 min）
+      const minStr = props.min || ''
+      if (!minStr || todayString >= minStr) {
+        tempSelected.value = todayString
+      } else {
+        tempSelected.value = minStr
+      }
     }
   }
 })
 
 const displayValue = computed(() => {
   if (!props.modelValue) return '请选择日期'
-  const date = new Date(props.modelValue)
-  const year = date.getFullYear()
-  const month = date.getMonth() + 1
-  const day = date.getDate()
+  const parts = props.modelValue.split('-')
+  const year = parseInt(parts[0])
+  const month = parseInt(parts[1])
+  const day = parseInt(parts[2])
+  const date = new Date(year, month - 1, day)
   const weekdayNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
   const weekday = weekdayNames[date.getDay()]
   return `${year}年${month}月${day}日 ${weekday}`
-})
-
-const minDate = computed(() => {
-  if (!props.min) return null
-  const d = new Date(props.min)
-  d.setHours(0, 0, 0, 0)
-  return d
 })
 
 const calendarDays = computed(() => {
@@ -128,10 +146,9 @@ const calendarDays = computed(() => {
   const prevMonthLastDay = new Date(currentYear.value, currentMonth.value, 0).getDate()
   for (let i = startDay - 1; i >= 0; i--) {
     const date = prevMonthLastDay - i
-    const fullDate = new Date(currentYear.value, currentMonth.value - 1, date)
     days.push({
       date,
-      fullDate,
+      dateString: '',
       currentMonth: false,
       isToday: false,
       isSelected: false,
@@ -141,15 +158,14 @@ const calendarDays = computed(() => {
   
   // 当前月的日期
   for (let i = 1; i <= lastDay.getDate(); i++) {
-    const fullDate = new Date(currentYear.value, currentMonth.value, i)
-    fullDate.setHours(0, 0, 0, 0)
-    const isDisabled = minDate.value ? fullDate < minDate.value : false
-    const isToday = fullDate.getTime() === today.getTime()
-    const isSelected = tempSelected.value && fullDate.toISOString().split('T')[0] === tempSelected.value
+    const dateString = formatDateToString(new Date(currentYear.value, currentMonth.value, i))
+    const isDisabled = props.min ? dateString < props.min : false
+    const isToday = dateString === todayString
+    const isSelected = tempSelected.value === dateString
     
     days.push({
       date: i,
-      fullDate,
+      dateString,
       currentMonth: true,
       isToday,
       isSelected,
@@ -162,7 +178,7 @@ const calendarDays = computed(() => {
   for (let i = 1; i <= remaining; i++) {
     days.push({
       date: i,
-      fullDate: new Date(currentYear.value, currentMonth.value + 1, i),
+      dateString: '',
       currentMonth: false,
       isToday: false,
       isSelected: false,
@@ -193,7 +209,7 @@ const nextMonth = () => {
 
 const selectDate = (day) => {
   if (day.isDisabled || !day.currentMonth) return
-  tempSelected.value = day.fullDate.toISOString().split('T')[0]
+  tempSelected.value = day.dateString
 }
 
 const confirmDate = () => {

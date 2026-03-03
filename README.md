@@ -11,7 +11,10 @@
 ### 方式一：Docker Compose（推荐，开箱即用）
 
 ```bash
-# 启动所有服务
+# 1. 复制环境变量模板并按需修改（首次必须执行）
+cp .env.example .env
+
+# 2. 启动所有服务
 docker-compose up --build -d
 
 # 查看日志
@@ -23,6 +26,8 @@ docker-compose down
 # 停止并清除数据（重新初始化）
 docker-compose down -v
 ```
+
+> `.env` 文件中 `JWT_SECRET` 为必填项，未配置时 docker-compose 会拒绝启动并提示错误。项目已提供 `.env` 开发默认值，可直接使用。
 
 ### 方式二：仅运行后端（最小化验证）
 
@@ -206,13 +211,26 @@ curl -X POST http://localhost:8080/api/admin/rooms \
 
 ### 环境变量
 
-| 变量 | 说明 | 默认值 |
-|------|------|--------|
-| `JWT_SECRET` | JWT 签名密钥（生产环境必须设置） | 开发环境内置默认值 |
-| `JWT_EXPIRATION` | Token 过期时间（毫秒） | 86400000（24小时） |
-| `SPRING_PROFILES_ACTIVE` | 激活的配置文件 | dev |
-| `LOG_LEVEL` | 日志级别 | info |
-| `CORS_ALLOWED_ORIGINS` | CORS 允许的源 | localhost 相关地址 |
+| 变量 | 必填 | 说明 | 默认值 |
+|------|------|------|--------|
+| `JWT_SECRET` | **是** | JWT 签名密钥（至少 256 位） | 无（docker-compose 启动时强制要求） |
+| `JWT_EXPIRATION` | 否 | Token 过期时间（毫秒） | 86400000（24小时） |
+| `SPRING_PROFILES_ACTIVE` | 否 | 激活的配置文件 | dev |
+| `LOG_LEVEL` | 否 | 日志级别 | info |
+| `CORS_ALLOWED_ORIGINS` | 否 | CORS 允许的源 | localhost 相关地址 |
+| `MYSQL_ROOT_PASSWORD` | 否 | MySQL root 密码 | root123 |
+
+### 快速开始
+
+```bash
+# 复制模板并按需修改
+cp .env.example .env
+
+# 启动
+docker-compose up --build -d
+```
+
+项目已提供 `.env` 开发默认值，可直接启动。`.env` 已加入 `.gitignore`，不会被提交到版本控制。
 
 ### Profile 说明
 
@@ -222,22 +240,46 @@ curl -X POST http://localhost:8080/api/admin/rooms \
 ### 生产环境部署
 
 ```bash
-# 创建 .env 文件
-cat > .env << EOF
-JWT_SECRET=your-production-secret-key-at-least-256-bits
-SPRING_PROFILES_ACTIVE=prod
-LOG_LEVEL=warn
-CORS_ALLOWED_ORIGINS=https://your-domain.com
-EOF
+# 创建 .env 文件（基于模板）
+cp .env.example .env
+
+# 编辑 .env，务必修改以下配置：
+# - JWT_SECRET：替换为随机强密钥（openssl rand -base64 48）
+# - SPRING_PROFILES_ACTIVE：设为 prod
+# - CORS_ALLOWED_ORIGINS：限定为实际域名
+# - MYSQL_ROOT_PASSWORD：替换为强密码
 
 # 启动
-docker-compose --env-file .env up -d
+docker-compose up -d
 ```
+
+> 生产环境中 `JWT_SECRET` 未配置时 docker-compose 会拒绝启动，从机制上防止默认密钥被误用。
 
 ## 代码质量
 
+### 后端单元测试
+
 ```bash
-# 前端代码检查
+cd backend
+./mvnw test
+```
+
+测试覆盖：
+- `AuthServiceTest`：登录成功/失败、注册重复用户名、禁用账号（6 个用例）
+- `BookingServiceTest`：日期校验、房间冲突、状态机合法/非法流转（11 个用例）
+- `UserServiceTest`：用户查询、状态更新、删除（含活跃预订检查）（5 个用例）
+- `RoomServiceTest`：房间 CRUD、删除前活跃预订检查（6 个用例）
+- `HotelServiceTest`：酒店 CRUD、删除前活跃预订检查（6 个用例）
+- `OperationLogServiceTest`：日志分页查询、条件筛选（4 个用例）
+- `LogAspectTest`：参数 JSON 格式验证、敏感字段脱敏（3 个用例）
+
+### 接口文档（Swagger UI）
+
+启动后端后访问：http://localhost:8080/swagger-ui.html
+
+支持在线调试，JWT Token 通过页面顶部 Authorize 按钮填入。
+
+### 前端代码检查
 cd frontend-admin && npm run lint:check
 cd frontend-user && npm run lint:check
 
