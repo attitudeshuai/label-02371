@@ -74,6 +74,18 @@ CREATE TABLE `booking` (
     KEY `idx_room_id` (`room_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='预订表';
 
+-- 用户收藏酒店表
+DROP TABLE IF EXISTS `user_hotel_favorite`;
+CREATE TABLE `user_hotel_favorite` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '收藏记录ID',
+    `user_id` BIGINT NOT NULL COMMENT '用户ID',
+    `hotel_id` BIGINT NOT NULL COMMENT '酒店ID',
+    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '收藏时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_user_hotel` (`user_id`, `hotel_id`),
+    KEY `idx_user_id` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户收藏酒店表';
+
 -- 操作日志表
 DROP TABLE IF EXISTS `operation_log`;
 CREATE TABLE `operation_log` (
